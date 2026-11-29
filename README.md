@@ -2,6 +2,7 @@
 
 [![CI](https://github.com/luminariadev/raksa-netguard/actions/workflows/ci.yml/badge.svg)](https://github.com/luminariadev/raksa-netguard/actions/workflows/ci.yml)
 [![Go Version](https://img.shields.io/badge/Go-1.26+-00ADD8?logo=go&logoColor=white)](https://go.dev/)
+[![Go Report Card](https://goreportcard.com/badge/github.com/luminariadev/raksa-netguard)](https://goreportcard.com/report/github.com/luminariadev/raksa-netguard)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
 `raksa-netguard` is a lightweight, strictly defensive Go CLI for auditing local host listening sockets against a declarative security baseline and detecting reconnaissance patterns in firewall or flow logs. It is Layer 1 (Network Defense) of the **Raksa** modular Blue Team and DevSecOps suite.

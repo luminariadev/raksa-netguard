@@ -160,10 +160,10 @@ func bindMatchesRule(actual string, allowedBinds []string) bool {
 
 func listenerEvidence(l Listener) map[string]any {
 	ev := map[string]any{
-		"protocol": strings.ToLower(l.Protocol),
+		"protocol":  strings.ToLower(l.Protocol),
 		"bind_addr": l.BindAddr,
-		"port":     l.Port,
-		"state":    l.State,
+		"port":      l.Port,
+		"state":     l.State,
 	}
 	if l.PID != "" {
 		ev["pid"] = l.PID

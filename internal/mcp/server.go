@@ -62,10 +62,18 @@ type rpcError struct {
 	Message string `json:"message"`
 }
 
+type toolAnnotations struct {
+	ReadOnlyHint    bool `json:"readOnlyHint"`
+	DestructiveHint bool `json:"destructiveHint"`
+	IdempotentHint  bool `json:"idempotentHint"`
+	OpenWorldHint   bool `json:"openWorldHint"`
+}
+
 type toolDefinition struct {
-	Name        string         `json:"name"`
-	Description string         `json:"description"`
-	InputSchema map[string]any `json:"inputSchema"`
+	Name        string          `json:"name"`
+	Description string          `json:"description"`
+	InputSchema map[string]any  `json:"inputSchema"`
+	Annotations toolAnnotations `json:"annotations"`
 }
 
 type toolResult struct {
@@ -211,6 +219,12 @@ func (s *Server) toolDefinitions() []toolDefinition {
 				"type":       "object",
 				"properties": map[string]any{},
 			},
+			Annotations: toolAnnotations{
+				ReadOnlyHint:    true,
+				DestructiveHint: false,
+				IdempotentHint:  true,
+				OpenWorldHint:   false,
+			},
 		},
 		{
 			Name:        "netguard_check_policy",
@@ -221,6 +235,12 @@ func (s *Server) toolDefinitions() []toolDefinition {
 					"policy_path": map[string]any{"type": "string", "description": "Path to a YAML baseline policy file."},
 					"policy_yaml": map[string]any{"type": "string", "description": "Inline YAML baseline policy content."},
 				},
+			},
+			Annotations: toolAnnotations{
+				ReadOnlyHint:    true,
+				DestructiveHint: false,
+				IdempotentHint:  true,
+				OpenWorldHint:   false,
 			},
 		},
 		{
@@ -233,6 +253,12 @@ func (s *Server) toolDefinitions() []toolDefinition {
 					"policy_yaml": map[string]any{"type": "string", "description": "Inline YAML baseline policy content."},
 				},
 			},
+			Annotations: toolAnnotations{
+				ReadOnlyHint:    true,
+				DestructiveHint: false,
+				IdempotentHint:  true,
+				OpenWorldHint:   false,
+			},
 		},
 		{
 			Name:        "netguard_generate_baseline",
@@ -242,6 +268,12 @@ func (s *Server) toolDefinitions() []toolDefinition {
 				"properties": map[string]any{
 					"host_role": map[string]any{"type": "string", "description": "Optional host role label (default: server)."},
 				},
+			},
+			Annotations: toolAnnotations{
+				ReadOnlyHint:    true,
+				DestructiveHint: false,
+				IdempotentHint:  true,
+				OpenWorldHint:   false,
 			},
 		},
 		{
@@ -261,6 +293,12 @@ func (s *Server) toolDefinitions() []toolDefinition {
 					"distributed_sources":  map[string]any{"type": "integer", "description": "Unique sources threshold for NET-104."},
 					"distributed_ports":    map[string]any{"type": "integer", "description": "Unique ports threshold for NET-104."},
 				},
+			},
+			Annotations: toolAnnotations{
+				ReadOnlyHint:    true,
+				DestructiveHint: false,
+				IdempotentHint:  true,
+				OpenWorldHint:   false,
 			},
 		},
 	}
@@ -345,16 +383,16 @@ func (s *Server) callTool(ctx context.Context, name string, rawArgs json.RawMess
 
 func (s *Server) runAnalyzeLogsTool(rawArgs json.RawMessage) toolResult {
 	var args struct {
-		LogPath              string `json:"log_path"`
-		LogContent           string `json:"log_content"`
-		LogFormat            string `json:"log_format"`
-		PolicyPath           string `json:"policy_path"`
-		Window               string `json:"window"`
-		VerticalThreshold    int    `json:"vertical_threshold"`
-		HorizontalThreshold  int    `json:"horizontal_threshold"`
-		BurstThreshold       int    `json:"burst_threshold"`
-		DistributedSources   int    `json:"distributed_sources"`
-		DistributedPorts     int    `json:"distributed_ports"`
+		LogPath             string `json:"log_path"`
+		LogContent          string `json:"log_content"`
+		LogFormat           string `json:"log_format"`
+		PolicyPath          string `json:"policy_path"`
+		Window              string `json:"window"`
+		VerticalThreshold   int    `json:"vertical_threshold"`
+		HorizontalThreshold int    `json:"horizontal_threshold"`
+		BurstThreshold      int    `json:"burst_threshold"`
+		DistributedSources  int    `json:"distributed_sources"`
+		DistributedPorts    int    `json:"distributed_ports"`
 	}
 	if err := decodeArgs(rawArgs, &args); err != nil {
 		return errorToolResult(err)

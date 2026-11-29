@@ -83,11 +83,39 @@ func TestServer_SessionAndAllTools(t *testing.T) {
 		t.Fatalf("unexpected initialize response: %s", initRaw)
 	}
 
-	// 3. tools/list has all 5 tools
+	// 3. tools/list has all 5 tools with explicit 4-hint annotations
 	listRaw, _ := json.Marshal(byID["3"].Result)
 	for _, tool := range []string{"netguard_list_rules", "netguard_check_policy", "netguard_audit_host", "netguard_generate_baseline", "netguard_analyze_logs"} {
 		if !strings.Contains(string(listRaw), tool) {
 			t.Fatalf("tools/list missing %s: %s", tool, listRaw)
+		}
+	}
+	var listed struct {
+		Tools []struct {
+			Name        string          `json:"name"`
+			Annotations map[string]bool `json:"annotations"`
+		} `json:"tools"`
+	}
+	if err := json.Unmarshal(listRaw, &listed); err != nil {
+		t.Fatalf("unmarshal tools/list: %v", err)
+	}
+	if len(listed.Tools) != 5 {
+		t.Fatalf("got %d tools, want 5", len(listed.Tools))
+	}
+	for _, tool := range listed.Tools {
+		for _, pair := range []struct {
+			key  string
+			want bool
+		}{
+			{"readOnlyHint", true},
+			{"destructiveHint", false},
+			{"idempotentHint", true},
+			{"openWorldHint", false},
+		} {
+			got, ok := tool.Annotations[pair.key]
+			if !ok || got != pair.want {
+				t.Fatalf("tool %s annotation %s = (%v, %v), want (%v, true)", tool.Name, pair.key, got, ok, pair.want)
+			}
 		}
 	}
 
